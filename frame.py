@@ -49,14 +49,15 @@ class Config(yaml.YAMLObject):
     yaml_loader = yaml.SafeLoader
     yaml_tag = u'!Config'
 
-    def __init__(self):
-        self.restEndpoint = {}
-        self.startTime = {}
-        self.stopTime = {}
-        self.cecEnabled = True
-        self.basePath = "/mnt/photos"
-        self.pathSeparator = "/"
-        self.locale = ""
+    def __init__(self, restEndpoint = None, startTime = {}, stopTime = {}, cecEnabled = False, basePath = None, pathSeparator = None, locale = ""):
+        print("Loading config...")
+        self.restEndpoint = restEndpoint if restEndpoint is not None else {}
+        self.startTime = startTime
+        self.stopTime = stopTime
+        self.cecEnabled = cecEnabled or False
+        self.basePath = basePath if basePath is not None else "/mnt/photos"
+        self.pathSeparator = pathSeparator if pathSeparator is not None else "/"
+        self.locale = locale
 
 
 config = Config()
