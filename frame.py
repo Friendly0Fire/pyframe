@@ -1,21 +1,15 @@
 import datetime
 import locale
 import os
-import subprocess
-import sys
-import threading
-import time
 import xml.etree.ElementTree as ET
-from os import walk
+from os import walk, environ
+import random
 from random import shuffle
 from requests import post as http_post, get as http_get
 
 import exifread
-import pyglet
 import yaml
 from tendo import singleton
-
-import random
 
 def is_subset(sub, set):
     def recurse_is_subset(sub, set):
@@ -67,6 +61,9 @@ with open("config.yml") as stream:
     except yaml.YAMLError as exc:
         print(exc)
 
+import pyglet
+from pyglet.image.codecs.pil import PILImageDecoder
+
 cecAvailable = False
 displayOn = None  # Default indeterminate state
 if config.cecEnabled:
@@ -93,6 +90,8 @@ def images_load():
     if len(images) == 0:
         print("Error: no images found.")
         exit(1)
+
+    print(f"Shuffling {len(images)} images...")
 
     shuffle(images)
 
@@ -127,7 +126,7 @@ class pic(object):
         fstream = open(self.filename, 'rb')
 
         try:
-            self.image = pyglet.image.load(self.filename, file=fstream)
+            self.image = pyglet.image.load(self.filename, file=fstream, decoder=PILImageDecoder())
         except Exception as ex:
             print("Could not parse image" + self.filename + ":" + repr(ex))
             self.image = None
