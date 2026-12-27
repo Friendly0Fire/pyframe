@@ -92,6 +92,7 @@ def images_load():
         exit(1)
 
     print(f"Shuffling {len(images)} images...")
+    os.system("xset s off -dpms")
 
     shuffle(images)
 
