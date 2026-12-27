@@ -2,6 +2,7 @@ xset s off
 xset -dpms
 xset s noblank
 
-x11vnc -wait 50 -noxdamage -usepw -forever -o ~/x11vnc.log -bg
+# If VNC is desired, install x11vnc and uncomment the following line
+#x11vnc -wait 50 -noxdamage -usepw -forever -o ~/x11vnc.log -bg
 
 exec ~/pyframe/init.sh
