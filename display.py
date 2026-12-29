@@ -1,8 +1,9 @@
 """"Utilities for controlling the display output."""
 
 import subprocess
-from config import Config
 from logging import Logger
+
+from config import Config
 
 _cec_module_available = False
 try:
@@ -19,7 +20,6 @@ class Display:
     _logger: Logger
 
     def __init__(self, config: Config, logger: Logger):
-        self.disable_auto_off()
         self._is_on = None
         self._cec_available = False
         self._logger = logger
@@ -30,6 +30,8 @@ class Display:
             except Exception as ex:
                 self._logger.error("Could not initialize CEC: %s", ex)
                 self._cec_available = False
+                
+        self.disable_auto_off()
 
     def is_cec_available(self):
         """Returns whether HDMI CEC is available for the display."""
@@ -41,7 +43,10 @@ class Display:
 
     def disable_auto_off(self):
         """Disables DPMS and screen blanking."""
-        subprocess.call("xset s on -dpms", shell=True)
+        if subprocess.call("xset dpms 0 0 0", shell=True) == 0:
+            self._logger.info("Disabled screen blanking.")
+        else:
+            self._logger.info("Failed to disable screen blanking.")
 
     def set_state(self, new_state: bool):
         """Turns the display on or off as needed."""
