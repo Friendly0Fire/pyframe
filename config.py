@@ -1,20 +1,37 @@
 import yaml
+from datetime import datetime, time
+from logging import Logger
 
 class Config(yaml.YAMLObject):
     yaml_loader = yaml.SafeLoader
-    yaml_tag = u'!Config'
+    yaml_tag = "!Config"
 
-    def __init__(self, restEndpoint = None, startTime = {}, stopTime = {}, cecEnabled = False, basePath = None, pathSeparator = None, locale = ""):
-        print("Loading config...")
-        self.restEndpoint = restEndpoint if restEndpoint is not None else {}
-        self.startTime = startTime
-        self.stopTime = stopTime
-        self.cecEnabled = cecEnabled or False
-        self.basePath = basePath if basePath is not None else "/mnt/photos"
-        self.pathSeparator = pathSeparator if pathSeparator is not None else "/"
-        self.locale = locale
+    start_time: dict[str, int] | None
+    stop_time: dict[str, int] | None
+    cec_enabled: bool
+    base_path: str
+    locale: str | None
 
-def load_config(path="./config.yml"):
+    def post_init(self):
+        """Post-init cleanup."""
+        if self.cec_enabled is None:
+            self.cec_enabled = True
+        if self.base_path is None:
+            raise ValueError("Config: base_path is missing")
+        
+
+    def is_active(self):
+        """Checks whether the current time is within the configured start/stop time. If no start or stop time is provided, assumes to be always active."""
+
+        if self.stop_time is None or self.start_time is None:
+            return True
+        
+        now = datetime.now().time()
+        startt = time(hour=self.start_time["hour"], minute=self.start_time["minute"])
+        endt = time(hour=self.stop_time["hour"], minute=self.stop_time["minute"])
+        return startt <= now and now <= endt
+
+def load_config(logger: Logger, path="./config.yaml"):
     """Loads PyFrame configuration from the provided file."""
     config = Config()
     with open(path, encoding="utf8") as stream:
@@ -22,5 +39,6 @@ def load_config(path="./config.yml"):
             config = yaml.safe_load(stream)
         except yaml.YAMLError as exc:
             print(exc)
+    config.post_init()
 
     return config

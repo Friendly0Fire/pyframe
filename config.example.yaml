@@ -1,0 +1,10 @@
+--- !Config
+cec_enabled: false
+start_time:
+  hour: 8
+  minute: 0
+stop_time:
+  hour: 23
+  minute: 30
+base_path: /home/user/photos
+locale: fr_CA

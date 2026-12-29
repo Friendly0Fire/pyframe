@@ -1,2 +1,5 @@
 *.log
-config.yml
+config.yaml
+
+__pycache__
+.venv
